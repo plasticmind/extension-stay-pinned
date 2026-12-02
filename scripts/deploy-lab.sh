@@ -9,8 +9,9 @@
 #
 # stage() copies the files the lab needs into $dest. List files and folders by
 # name; never copy a whole folder that could hold node_modules, .env files, or
-# licensed assets. The script then writes lab.json, checks the staged files, and
-# runs wrangler deploy. With --dry-run, it stages and checks without publishing.
+# licensed assets. The script then writes lab.json with the date of the lab's
+# latest commit, checks the staged files, and runs wrangler deploy. With
+# --dry-run, it stages and checks without publishing.
 
 set -euo pipefail
 
@@ -40,7 +41,18 @@ rm -rf "$stage_dir"
 mkdir -p "$dest"
 (cd "$root" && stage)
 find "$stage_dir" -name .DS_Store -delete
-printf '{"updated": "%s"}\n' "$(date -u +%Y-%m-%dT%H:%M:%SZ)" > "$dest/lab.json"
+# lab.json "updated": the author date of the latest commit to this lab's own work
+# (in this folder). Commits that only publish the lab don't count, so publishing
+# an old project doesn't make it look new. Mark those with a subject that starts
+# "Labs:" (or "<type>(labs):" in a conventional-commit repository), or with a
+# note: git notes --ref=labs add -m labs-publish <commit>
+updated=$(cd "$root" && git log -1 --format=%aI --notes=labs -E --invert-grep \
+  --grep='^(Labs:|[a-z]+\(labs\)!?:|labs-publish$)' -- . 2>/dev/null || true)
+if [[ -z "$updated" ]]; then
+  echo "Warning: found no commits for this lab, so lab.json uses the current time." >&2
+  updated=$(date -u +%Y-%m-%dT%H:%M:%SZ)
+fi
+printf '{"updated": "%s"}\n' "$updated" > "$dest/lab.json"
 
 # The Labs page and link previews need these files.
 for required in index.html preview.webp og.jpg; do
