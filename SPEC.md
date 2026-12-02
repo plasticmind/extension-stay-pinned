@@ -43,7 +43,7 @@ Only edit the files you own. If you need something from another agent's file, pu
 
 ## Manifest
 
-- `manifest_version: 3`, `name: "Stay Pinned"`, `version: "1.0.0"`, a one-line `description`.
+- `manifest_version: 3`, `name: "Stay Pinned"`, `version: "1.0.1"`, a one-line `description`.
 - `minimum_chrome_version: "116"`.
 - `permissions: ["tabs", "storage", "favicon"]`. No host permissions.
 - `background: { "service_worker": "background.js", "type": "module" }`.
@@ -77,7 +77,7 @@ An ordered array. Array order is pinned-tab order, left to right.
 
 Each window gets its own key. Reconciles that run in parallel for different windows never write the same key, so they don't need a shared write queue.
 
-The service worker can stop at any time, so it keeps no state in memory except the per-window lock described in "Serialization." Chrome clears session storage when the browser restarts and when the extension reloads or updates. Those are exactly the moments tab IDs become meaningless, so that's correct.
+The service worker can stop at any time, so it keeps no state in memory except the per-window lock described in "Serialization" and the session restore wait described in "Wait for session restore." Chrome clears session storage when the browser restarts and when the extension reloads or updates. Those are exactly the moments tab IDs become meaningless, so that's correct.
 
 - A window with a record is **tracked**. A window without one is **untracked**.
 - Delete a window's record on `chrome.windows.onRemoved`.
@@ -136,6 +136,17 @@ Tabs might disappear partway through. Catch and skip errors from individual tab 
 | `reset-window` command or message | target window | true | true |
 
 The `onCreated` and `onStartup` rows apply only to untracked windows. When a reconcile runs for a window that's already tracked, it does nothing.
+
+### Wait for session restore
+
+When Chrome starts, it fires `onStartup` before session restore opens any windows. It also opens each restored window a moment before it adds that window's tabs. A reconcile that runs in that gap finds no pinned tabs and creates the whole set, and then the restored pinned tabs arrive too, which doubles them. The window is already tracked by then, so nothing cleans up.
+
+To prevent this, the `onCreated` and `onStartup` reconciles wait for session restore before they act, during the **startup phase**: the first 60 seconds after the service worker finds `sessionStartedAt` missing from session storage and records the time. Chrome clears session storage when the browser starts, so this marks the start of a browser session. An extension reload or update clears it too, which only delays new windows for the next minute.
+
+- The wait polls the number of windows and tabs every 200 ms and ends when it hasn't changed for 1 second, or after 10 seconds.
+- `onStartup` waits before it lists the windows, so it sees every restored window with its tabs.
+- An `onCreated` reconcile waits outside the window lock, so a reset that you ask for during the wait runs right away. The automatic reconcile then finds the window tracked and does nothing.
+- Reconciles that can't create tabs (`onInstalled` with reason `update`, and `reset-tab`) and resets never wait.
 
 ### `reset-tab`
 
@@ -215,3 +226,5 @@ The suite must cover at least these cases:
 12. The popup and options pages load without console errors. Save screenshots of both to `test/artifacts/` (gitignored).
 
 Bonus, if it's reliable: simulate a real browser restart with session restore by relaunching the same profile with "continue where you left off."
+
+Session restore race: open a window, then add the set's pinned tabs to it 300 ms later, the way session restore fills a window it has already opened. Stay Pinned adopts those tabs and creates none.

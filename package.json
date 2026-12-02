@@ -1,6 +1,6 @@
 {
   "name": "stay-pinned",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "private": true,
   "description": "Stay Pinned Chrome extension and its end-to-end test suite.",
   "type": "module",

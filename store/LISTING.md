@@ -9,7 +9,7 @@ To rebuild the files this listing uses:
 
 ## Package
 
-Upload `dist/stay-pinned-1.0.0.zip`. The dashboard reads the name, summary, version, and icon from `manifest.json`.
+Upload `dist/stay-pinned-1.0.1.zip`. The dashboard reads the name, summary, version, and icon from `manifest.json`.
 
 ## Store listing
 

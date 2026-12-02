@@ -82,3 +82,51 @@ describe('Stay Pinned across a browser restart', () => {
     assert.deepEqual(afterPinned, pinned.map((t) => t.id), 'no duplicates, and the same restored tabs are reused');
   });
 });
+
+// Session restore opens a window a moment before it adds the window's tabs. Chrome can wake
+// Stay Pinned in that gap, and a reconcile that ran there used to create the whole set, so the
+// restored pinned tabs doubled it. This case opens a window, then adds the set's pinned tabs a
+// moment later, the way session restore does. It runs in a freshly launched browser, so it's
+// inside the startup phase.
+describe('Stay Pinned while Chrome restores a window', () => {
+  let server;
+  let h;
+
+  after(async () => {
+    await h?.close();
+    await server?.close();
+  });
+
+  it('adopts pinned tabs that arrive after the window opens, without duplicates', { timeout: 60000 }, async () => {
+    server = await startServer();
+    h = await Harness.launch(server);
+    await h.setupDriver();
+    const set = abc(server);
+    await h.setSet(set);
+
+    const { windowId, restoredIds } = await h.sw(async (set) => {
+      const win = await chrome.windows.create({ url: 'about:blank' });
+      await new Promise((resolve) => setTimeout(resolve, 300));
+      const restoredIds = [];
+      for (const [index, slot] of set.entries()) {
+        const tab = await chrome.tabs.create({ windowId: win.id, url: slot.url, pinned: true, index, active: false });
+        restoredIds.push(tab.id);
+      }
+      return { windowId: win.id, restoredIds };
+    }, set);
+
+    let snap;
+    await waitFor(
+      async () => {
+        snap = await h.snapshot(windowId);
+        return snap.record && set.every((slot) => snap.record[slot.id] != null);
+      },
+      { timeout: 15000, message: 'the window to be adopted', diagnose: () => describeSnapshot(snap) },
+    );
+    await h.settle([windowId]);
+    snap = await h.snapshot(windowId);
+    const pinned = snap.tabs.filter((t) => t.pinned).map((t) => t.id);
+    assert.deepEqual(pinned, restoredIds, `the restored tabs, and no others, are pinned\n${describeSnapshot(snap)}`);
+    assert.deepEqual(set.map((slot) => snap.record[slot.id]), restoredIds, 'slots map to the restored tabs in order');
+  });
+});

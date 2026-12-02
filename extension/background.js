@@ -132,7 +132,11 @@ async function reconcileWindow(windowId, { create, navigate, positional = false 
   return { restored, navigated };
 }
 
-function queueReconcile(windowId, options) {
+// An automatic reconcile that can create tabs first waits out session restore.
+// It waits outside the window lock, so a reset you ask for meanwhile runs
+// right away, and the automatic reconcile then skips the tracked window.
+async function queueReconcile(windowId, options) {
+  if (options.create && !options.navigate) await waitForRestore();
   return withWindowLock(windowId, () => reconcileWithRetry(windowId, options));
 }
 
@@ -169,8 +173,12 @@ async function resetWindow(windowId) {
 // Runs on startup and after an update, when every window is untracked and its
 // pinned tabs came from the set, so matching by position is safe.
 async function reconcileAllWindows(options) {
+  // Lists the windows only after session restore has opened them all.
+  if (options.create) await waitForRestore();
   const windows = await chrome.windows.getAll({ windowTypes: ['normal'] });
-  await Promise.all(windows.map((win) => queueReconcile(win.id, { ...options, positional: true })));
+  await Promise.all(
+    windows.map((win) => withWindowLock(win.id, () => reconcileWithRetry(win.id, { ...options, positional: true }))),
+  );
 }
 
 // Greedily pairs each unpaired item in `left` with the first unused item in
@@ -266,6 +274,77 @@ async function replaceTabId(addedTabId, removedTabId) {
     const slotId = Object.keys(record ?? {}).find((id) => record[id] === removedTabId);
     if (slotId) await writeRecord(tab.windowId, { ...record, [slotId]: addedTabId });
   });
+}
+
+// Browser startup
+
+// When Chrome starts, it fires onStartup before session restore opens any
+// windows, and it opens each restored window a moment before it adds that
+// window's tabs. A reconcile that ran in that gap found no pinned tabs and
+// created the set. Then the restored pinned tabs arrived, so the window had
+// two of each. To prevent that, an automatic reconcile that can create tabs
+// waits for Chrome to stop opening windows and tabs, but only during the first
+// minute of a browser session.
+const SESSION_STARTED_KEY = 'sessionStartedAt';
+const STARTUP_PHASE_MS = 60_000;
+const RESTORE_QUIET_MS = 1_000;
+const RESTORE_POLL_MS = 200;
+const RESTORE_LIMIT_MS = 10_000;
+
+let sessionStart = null;
+let restoreWait = null;
+
+// Chrome clears session storage when the browser starts, so the first service
+// worker run of a session records the time. An extension reload or update
+// clears it too, which only delays new windows for the next minute.
+function sessionStartedAt() {
+  sessionStart ??= readSessionStart().catch((error) => {
+    // Acts as if startup ended long ago, so that reconciles still run.
+    console.error('Stay Pinned:', error);
+    return 0;
+  });
+  return sessionStart;
+}
+
+async function readSessionStart() {
+  const { [SESSION_STARTED_KEY]: stored } = await chrome.storage.session.get(SESSION_STARTED_KEY);
+  if (typeof stored === 'number') return stored;
+  const now = Date.now();
+  await chrome.storage.session.set({ [SESSION_STARTED_KEY]: now });
+  return now;
+}
+
+// Starts the clock as soon as the service worker runs.
+run(sessionStartedAt());
+
+// Resolves once the number of windows and tabs hasn't changed for
+// RESTORE_QUIET_MS, or after RESTORE_LIMIT_MS. Outside the startup phase it
+// resolves right away. Callers that arrive while a wait is running share it.
+async function waitForRestore() {
+  if (Date.now() - (await sessionStartedAt()) >= STARTUP_PHASE_MS) return;
+  restoreWait ??= pollUntilQuiet().finally(() => {
+    restoreWait = null;
+  });
+  return restoreWait;
+}
+
+async function pollUntilQuiet() {
+  const start = Date.now();
+  let quietSince = start;
+  let last = await tabSignature();
+  while (Date.now() - quietSince < RESTORE_QUIET_MS && Date.now() - start < RESTORE_LIMIT_MS) {
+    await new Promise((resolve) => setTimeout(resolve, RESTORE_POLL_MS));
+    const next = await tabSignature();
+    if (next !== last) {
+      last = next;
+      quietSince = Date.now();
+    }
+  }
+}
+
+async function tabSignature() {
+  const [windows, tabs] = await Promise.all([chrome.windows.getAll(), chrome.tabs.query({})]);
+  return `${windows.length}:${tabs.length}`;
 }
 
 // Serialization and storage

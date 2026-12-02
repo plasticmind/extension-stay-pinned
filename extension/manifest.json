@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Stay Pinned",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Opens your pinned tabs in every new window and resets them with a keyboard shortcut.",
   "minimum_chrome_version": "116",
   "permissions": ["tabs", "storage", "favicon"],

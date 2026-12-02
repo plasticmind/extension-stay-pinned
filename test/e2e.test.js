@@ -61,7 +61,7 @@ describe('Stay Pinned end to end', () => {
     const m = await h.sw(() => chrome.runtime.getManifest());
     assert.equal(m.manifest_version, 3);
     assert.equal(m.name, 'Stay Pinned');
-    assert.equal(m.version, '1.0.0');
+    assert.equal(m.version, '1.0.1');
     assert.equal(m.minimum_chrome_version, '116');
     assert.deepEqual([...(m.permissions || [])].sort(), ['favicon', 'storage', 'tabs']);
     assert.ok(!m.host_permissions?.length, 'no host permissions');
