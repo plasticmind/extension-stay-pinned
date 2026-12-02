@@ -1,0 +1,17 @@
+// Serves the Stay Pinned landing page at https://plasticmind.com/labs/stay-pinned/
+// as a Worker with static assets. Deploy with scripts/deploy-site.sh, which
+// stages the files in .deploy/labs/stay-pinned/ so their paths match the route.
+{
+  "$schema": "https://unpkg.com/wrangler@4.170.0/config-schema.json",
+  "name": "stay-pinned",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": ".deploy"
+  },
+  "routes": [
+    { "pattern": "plasticmind.com/labs/stay-pinned", "zone_name": "plasticmind.com" },
+    { "pattern": "plasticmind.com/labs/stay-pinned/*", "zone_name": "plasticmind.com" }
+  ],
+  "workers_dev": false,
+  "preview_urls": false
+}

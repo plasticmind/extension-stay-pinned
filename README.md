@@ -2,6 +2,8 @@
 
 Stay Pinned is a Chrome extension that opens the same set of pinned tabs in every new browser window, the way Arc does. A keyboard shortcut resets those pinned tabs to the pages you saved.
 
+To download it, go to the [Stay Pinned page on Plasticmind Labs](https://plasticmind.com/labs/stay-pinned/).
+
 ## What it does
 
 - Every new Chrome window opens with your pinned tabs, in order. The tabs load right away.
@@ -161,6 +163,21 @@ The Chrome Web Store listing copy, privacy answers, and image list are in [the s
 
 1. In the [Chrome Web Store Developer Dashboard](https://chrome.google.com/webstore/devconsole), open Stay Pinned, upload the zip on the **Package** tab, and then click **Submit for review**.
 
+## Publish the landing page
+
+The landing page at <https://plasticmind.com/labs/stay-pinned/> is `site/index.html`. It runs as a Cloudflare Worker with static assets, and `wrangler.jsonc` sets its route on plasticmind.com. The plasticmind.com Labs page links to it and reads its `lab.json` and `preview.webp`.
+
+To publish the page:
+
+1. If the version changed, update the download links in `site/index.html` to `stay-pinned-<version>.zip`.
+1. Deploy:
+
+    ```sh
+    scripts/deploy-site.sh
+    ```
+
+The script stages the page, the screenshots in `store/images/`, the icon, a zip of `extension/`, and a `lab.json` with the deploy time in `.deploy/labs/stay-pinned/`, then runs `wrangler deploy`. Add `--dry-run` to check the files without publishing.
+
 ## Project layout
 
 ```
@@ -175,6 +192,7 @@ extension/            The extension. Load this folder unpacked.
 test/                 End-to-end tests.
 scripts/              Icon rendering.
 store/                Chrome Web Store listing copy, image generator, and images.
+site/                 Landing page at plasticmind.com/labs/stay-pinned.
 dist/                 Upload zips that npm run package builds. Not checked in.
 PRIVACY.md            Privacy policy.
 ```

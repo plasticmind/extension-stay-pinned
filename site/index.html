@@ -1,0 +1,295 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Stay Pinned: your pinned tabs in every new Chrome window</title>
+  <meta name="description" content="Stay Pinned is a Chrome extension that opens the same pinned tabs in every new window, the way Arc does, and resets them with a keyboard shortcut.">
+  <link rel="canonical" href="https://plasticmind.com/labs/stay-pinned/">
+  <link rel="icon" type="image/svg+xml" href="icon.svg">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Stay Pinned">
+  <meta property="og:description" content="Your pinned tabs in every new Chrome window, and a shortcut to reset them.">
+  <meta property="og:image" content="https://plasticmind.com/labs/stay-pinned/preview.webp">
+  <meta name="twitter:card" content="summary_large_image">
+  <style>
+    :root {
+      --font: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      --bg: #f6f8fc;
+      --surface: #ffffff;
+      --text: #1f1f1f;
+      --text-muted: #5f6368;
+      --border: #dadce0;
+      --accent: #0b57d0;
+      --accent-hover: #0a4fbd;
+      --accent-soft: #e8f0fe;
+      --on-accent: #ffffff;
+      --shadow: 0 1px 2px rgba(60, 64, 67, 0.3), 0 2px 6px 2px rgba(60, 64, 67, 0.15);
+      --radius: 12px;
+      color-scheme: light dark;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #1b1b1c;
+        --surface: #292a2d;
+        --text: #e3e3e3;
+        --text-muted: #a8abaf;
+        --border: #47484b;
+        --accent: #a8c7fa;
+        --accent-hover: #c2d7fb;
+        --accent-soft: #263548;
+        --on-accent: #062e6f;
+        --shadow: 0 1px 3px rgba(0, 0, 0, 0.5), 0 4px 12px rgba(0, 0, 0, 0.35);
+      }
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: var(--font);
+      font-size: 1.0625rem;
+      line-height: 1.6;
+      color: var(--text);
+      background: var(--bg);
+    }
+
+    a { color: var(--accent); }
+    a:hover { color: var(--accent-hover); }
+    a:focus-visible, .button:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 4px; }
+
+    .wrap { max-width: 1080px; margin: 0 auto; padding: 0 24px; }
+
+    .topbar { padding-block: 20px; font-size: 0.9375rem; }
+    .topbar a { color: var(--text-muted); text-decoration: none; }
+    .topbar a:hover { color: var(--text); text-decoration: underline; }
+
+    .hero {
+      display: grid;
+      grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+      gap: 48px;
+      align-items: center;
+      padding-block: 32px 64px;
+    }
+
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 600; color: var(--accent); margin: 0 0 16px; }
+    .brand img { width: 32px; height: 32px; }
+
+    h1 {
+      font-size: clamp(2.25rem, 5vw, 3.25rem);
+      line-height: 1.1;
+      letter-spacing: -0.02em;
+      margin: 0 0 20px;
+    }
+
+    .lede { font-size: 1.1875rem; color: var(--text-muted); margin: 0 0 28px; }
+
+    .actions { display: flex; flex-wrap: wrap; gap: 12px; margin: 0 0 16px; }
+
+    .button {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      min-height: 44px;
+      padding: 10px 20px;
+      border-radius: 999px;
+      font-weight: 600;
+      font-size: 1rem;
+      text-decoration: none;
+      border: 1px solid var(--border);
+      color: var(--accent);
+      background: var(--surface);
+    }
+
+    .button:hover { background: var(--accent-soft); color: var(--accent-hover); }
+    .button--primary { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+    .button--primary:hover { background: var(--accent-hover); border-color: var(--accent-hover); color: var(--on-accent); }
+
+    .fine { font-size: 0.875rem; color: var(--text-muted); margin: 0; }
+
+    .shot {
+      display: block;
+      width: 100%;
+      height: auto;
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      background: var(--surface);
+    }
+
+    section { padding: 56px 0; border-top: 1px solid var(--border); }
+
+    h2 { font-size: 1.75rem; line-height: 1.25; letter-spacing: -0.01em; margin: 0 0 24px; }
+
+    .features {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .features li {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px 24px;
+    }
+
+    .features strong { display: block; margin-bottom: 4px; }
+    .features span { color: var(--text-muted); }
+
+    .gallery {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 24px;
+      margin: 0;
+    }
+
+    .gallery figure { margin: 0; }
+    .gallery figcaption { font-size: 0.9375rem; color: var(--text-muted); margin-top: 12px; }
+
+    .steps { margin: 0; padding-left: 1.4em; max-width: 720px; }
+    .steps li { margin-bottom: 10px; padding-left: 4px; }
+
+    code, kbd { font-family: var(--font-mono); font-size: 0.9em; }
+
+    kbd {
+      display: inline-block;
+      padding: 1px 7px;
+      border: 1px solid var(--border);
+      border-bottom-width: 2px;
+      border-radius: 6px;
+      background: var(--surface);
+      line-height: 1.5;
+    }
+
+    .table-wrap { overflow-x: auto; max-width: 720px; }
+
+    table { width: 100%; border-collapse: collapse; background: var(--surface); border-radius: var(--radius); overflow: hidden; border: 1px solid var(--border); }
+    th, td { text-align: left; padding: 14px 18px; border-bottom: 1px solid var(--border); vertical-align: top; }
+    tr:last-child td { border-bottom: 0; }
+    th { font-size: 0.875rem; color: var(--text-muted); font-weight: 600; }
+    td:not(:first-child) { white-space: nowrap; }
+
+    .prose { max-width: 720px; }
+    .prose p { margin: 0 0 16px; }
+
+    footer { padding: 40px 0 56px; border-top: 1px solid var(--border); font-size: 0.9375rem; color: var(--text-muted); }
+    footer a { color: var(--text-muted); }
+
+    @media (max-width: 820px) {
+      .hero { grid-template-columns: 1fr; gap: 32px; padding-block-start: 16px; }
+      .features { grid-template-columns: 1fr; }
+      .gallery { grid-template-columns: 1fr; }
+      section { padding: 40px 0; }
+    }
+  </style>
+</head>
+<body>
+  <header class="wrap topbar">
+    <a href="/labs/">← Plasticmind Labs</a>
+  </header>
+
+  <main>
+    <div class="wrap hero">
+      <div>
+        <p class="brand"><img src="icon.svg" alt="" width="32" height="32">Stay Pinned</p>
+        <h1>Your pinned tabs in every new window</h1>
+        <p class="lede">Stay Pinned is a Chrome extension that gives every new window the same pinned tabs, in the same order, the way Arc does. A keyboard shortcut puts them back the way you saved them.</p>
+        <div class="actions">
+          <a class="button button--primary" href="stay-pinned-1.0.0.zip" download>Download for Chrome</a>
+          <a class="button" href="https://github.com/plasticmind/extension-stay-pinned">View source on GitHub</a>
+        </div>
+        <p class="fine">Version 1.0.0 · Chrome 116 or later · Free and open source</p>
+      </div>
+      <img class="shot" src="images/screenshot-1-every-window.png" width="1280" height="800" alt="Two Chrome windows, each with the same five pinned tabs: Linear, Figma, Notion, Trello, and Spotify.">
+    </div>
+
+    <section>
+      <div class="wrap">
+        <h2>What it does</h2>
+        <ul class="features">
+          <li><strong>Pinned tabs in every window</strong><span>Every new Chrome window opens with your pinned tabs, in order, loaded and ready.</span></li>
+          <li><strong>One shortcut to reset</strong><span>Reopen tabs you closed, re-pin tabs you unpinned, put them back in order, and return each one to its saved page.</span></li>
+          <li><strong>Each window stays separate</strong><span>Every window gets its own copy of each pinned tab, so browsing in one doesn't change the others.</span></li>
+          <li><strong>Your other pins stay put</strong><span>Tabs you pin by hand stay to the right of your saved tabs. Stay Pinned never changes or closes them.</span></li>
+        </ul>
+      </div>
+    </section>
+
+    <section>
+      <div class="wrap">
+        <h2>A closer look</h2>
+        <div class="gallery">
+          <figure>
+            <img class="shot" src="images/screenshot-2-reset.png" width="1280" height="800" loading="lazy" alt="The Stay Pinned popup, listing five pinned tabs with buttons to reset them or save the current window's pinned tabs.">
+            <figcaption>Reset the window from the toolbar, or press <kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>P</kbd>.</figcaption>
+          </figure>
+          <figure>
+            <img class="shot" src="images/screenshot-3-options.png" width="1280" height="800" loading="lazy" alt="The Stay Pinned options page, with a title and URL for each pinned tab and buttons to reorder or remove them.">
+            <figcaption>Save a window's pinned tabs in one click, or edit the list.</figcaption>
+          </figure>
+          <figure>
+            <img class="shot" src="images/screenshot-4-dark.png" width="1280" height="800" loading="lazy" alt="The options page and popup in dark mode.">
+            <figcaption>Follows your system's light or dark theme.</figcaption>
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <div class="wrap">
+        <h2>Install</h2>
+        <div class="prose">
+          <p>Stay Pinned isn't in the Chrome Web Store yet, so you load it into Chrome yourself.</p>
+        </div>
+        <ol class="steps">
+          <li><a href="stay-pinned-1.0.0.zip" download>Download Stay Pinned</a> and unzip it.</li>
+          <li>In Chrome, go to <code>chrome://extensions</code>.</li>
+          <li>Turn on <strong>Developer mode</strong>.</li>
+          <li>Click <strong>Load unpacked</strong>, then select the unzipped folder.</li>
+        </ol>
+        <div class="prose">
+          <p>Chrome opens the Stay Pinned options page so that you can set up your pinned tabs. The quickest way: pin the tabs you want in any window, click the Stay Pinned button in the toolbar, and click <strong>Save this window's pinned tabs</strong>.</p>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <div class="wrap">
+        <h2>Keyboard shortcuts</h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th scope="col">Action</th><th scope="col">Windows, Linux, ChromeOS</th><th scope="col">macOS</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>Reset pinned tabs in this window</td><td><kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>P</kbd></td><td><kbd>Option</kbd>+<kbd>Shift</kbd>+<kbd>P</kbd></td></tr>
+              <tr><td>Reset the current pinned tab</td><td><kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>R</kbd></td><td><kbd>Option</kbd>+<kbd>Shift</kbd>+<kbd>R</kbd></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="prose">
+          <p style="margin-top: 16px">To change a shortcut, go to <code>chrome://extensions/shortcuts</code>.</p>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <div class="wrap">
+        <h2>Privacy</h2>
+        <p class="prose">Stay Pinned makes no network requests and has no host permissions. Your list of pinned tabs stays in Chrome's own storage, and syncs between your computers only if Chrome sync is on. For details, read the <a href="https://github.com/plasticmind/extension-stay-pinned/blob/main/PRIVACY.md">Stay Pinned privacy policy</a>.</p>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap">
+      A <a href="/labs/">Plasticmind Labs</a> project by Jesse Gardner. Found a problem? <a href="https://github.com/plasticmind/extension-stay-pinned/issues">Open an issue on GitHub</a>.
+    </div>
+  </footer>
+</body>
+</html>
