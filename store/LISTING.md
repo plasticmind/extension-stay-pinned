@@ -138,7 +138,7 @@ Check all three certifications:
 ### Privacy policy URL
 
 ```
-https://github.com/plasticmind/extension-stay-pinned/blob/main/PRIVACY.md
+https://plasticmind.com/labs/stay-pinned/privacy
 ```
 
 ## Distribution

@@ -106,7 +106,7 @@ When Chrome restarts and restores your windows, Stay Pinned matches the restored
 
 ## Privacy
 
-Stay Pinned makes no network requests and has no host permissions. It uses the `tabs`, `storage`, and `favicon` permissions to manage pinned tabs, save your list, and show site icons. For details, see the [Stay Pinned privacy policy](PRIVACY.md).
+Stay Pinned makes no network requests and has no host permissions. It uses the `tabs`, `storage`, and `favicon` permissions to manage pinned tabs, save your list, and show site icons. For details, see the [Stay Pinned privacy policy](https://plasticmind.com/labs/stay-pinned/privacy).
 
 ## Run the tests
 
@@ -196,5 +196,5 @@ scripts/              Icon rendering.
 store/                Chrome Web Store listing copy, image generator, and images.
 site/                 Landing page at plasticmind.com/labs/stay-pinned.
 dist/                 Upload zips that npm run package builds. Not checked in.
-PRIVACY.md            Privacy policy.
+PRIVACY.md            Privacy policy. site/privacy.html publishes the same text.
 ```

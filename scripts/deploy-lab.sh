@@ -21,7 +21,7 @@ stage_dir="$root/.deploy"
 dest="$stage_dir/labs/$slug"
 
 stage() {
-  # The landing page, its images, the icon, the store screenshots, and a zip of
+  # The landing page, the privacy policy (served at privacy), its images, the icon, the store screenshots, and a zip of
   # extension/ for the download button. The page must link to the current zip.
   local version zip_name
   version=$(node -p "require('./extension/manifest.json').version")
@@ -31,7 +31,7 @@ stage() {
     exit 1
   fi
   mkdir -p "$dest/images"
-  cp site/index.html site/preview.webp site/og.jpg "$dest/"
+  cp site/index.html site/privacy.html site/preview.webp site/og.jpg "$dest/"
   cp extension/icons/icon.svg "$dest/"
   cp store/images/screenshot-*.png "$dest/images/"
   (cd extension && zip -r -X -q "$dest/$zip_name" . -x '.*' -x '*/.*')

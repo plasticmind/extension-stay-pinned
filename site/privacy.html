@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- Keep this page in step with PRIVACY.md in the repository root. -->
+  <title>Stay Pinned privacy policy</title>
+  <meta name="description" content="What data the Stay Pinned Chrome extension uses, where it's stored, and how to delete it. Stay Pinned sends no data to the developer or anyone else.">
+  <link rel="canonical" href="https://plasticmind.com/labs/stay-pinned/privacy">
+  <link rel="icon" type="image/svg+xml" href="icon.svg">
+  <meta name="author" content="Jesse Gardner">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Plasticmind Labs">
+  <meta property="og:url" content="https://plasticmind.com/labs/stay-pinned/privacy">
+  <meta property="og:title" content="Stay Pinned privacy policy">
+  <meta property="og:description" content="What data the Stay Pinned Chrome extension uses, where it's stored, and how to delete it.">
+  <meta property="og:image" content="https://plasticmind.com/labs/stay-pinned/og.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Two Chrome windows with the same five pinned tabs, next to the headline: Your pinned tabs in every new window.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Stay Pinned privacy policy">
+  <meta name="twitter:description" content="What data the Stay Pinned Chrome extension uses, where it's stored, and how to delete it.">
+  <meta name="twitter:image" content="https://plasticmind.com/labs/stay-pinned/og.jpg">
+  <meta name="twitter:image:alt" content="Two Chrome windows with the same five pinned tabs, next to the headline: Your pinned tabs in every new window.">
+  <style>
+    :root {
+      --font: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      --bg: #f6f8fc;
+      --text: #1f1f1f;
+      --text-muted: #5f6368;
+      --border: #dadce0;
+      --accent: #0b57d0;
+      --accent-hover: #0a4fbd;
+      color-scheme: light dark;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #1b1b1c;
+        --text: #e3e3e3;
+        --text-muted: #a8abaf;
+        --border: #47484b;
+        --accent: #a8c7fa;
+        --accent-hover: #c2d7fb;
+      }
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: var(--font);
+      font-size: 1.0625rem;
+      line-height: 1.6;
+      color: var(--text);
+      background: var(--bg);
+    }
+
+    a { color: var(--accent); }
+    a:hover { color: var(--accent-hover); }
+    a:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 4px; }
+
+    .wrap { max-width: 768px; margin: 0 auto; padding: 0 24px; }
+
+    .topbar { padding-block: 20px; font-size: 0.9375rem; }
+    .topbar a { color: var(--text-muted); text-decoration: none; }
+    .topbar a:hover { color: var(--text); text-decoration: underline; }
+
+    main { padding-block: 24px 56px; }
+
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 600; color: var(--accent); margin: 0 0 16px; }
+    .brand img { width: 32px; height: 32px; margin: 0; }
+
+    h1 {
+      font-size: clamp(2rem, 5vw, 2.75rem);
+      line-height: 1.15;
+      letter-spacing: -0.02em;
+      margin: 0 0 8px;
+    }
+
+    .updated { color: var(--text-muted); margin: 0 0 32px; }
+
+    h2 {
+      font-size: 1.375rem;
+      line-height: 1.3;
+      margin: 40px 0 12px;
+      padding-top: 32px;
+      border-top: 1px solid var(--border);
+    }
+
+    p { margin: 0 0 16px; }
+    ul { margin: 0 0 16px; padding-left: 1.4em; }
+    li { margin-bottom: 10px; padding-left: 4px; }
+
+    footer { padding: 40px 0 56px; border-top: 1px solid var(--border); font-size: 0.9375rem; color: var(--text-muted); }
+    footer a { color: var(--text-muted); }
+  </style>
+</head>
+<body>
+  <header class="wrap topbar">
+    <a href="./">← Stay Pinned</a>
+  </header>
+
+  <main class="wrap">
+    <p class="brand"><img src="icon.svg" alt="" width="32" height="32">Stay Pinned</p>
+    <h1>Privacy policy</h1>
+    <p class="updated">Last updated: November 10, 2026</p>
+
+    <p>Stay Pinned is a Chrome extension that opens the same pinned tabs in every new browser window. This policy describes what data Stay Pinned uses and where that data goes.</p>
+
+    <h2>Summary</h2>
+    <p>Stay Pinned doesn't send your data to the developer or to anyone else. It has no servers, analytics, ads, or third-party code, and it makes no network requests.</p>
+
+    <h2>Data Stay Pinned uses</h2>
+    <p>Stay Pinned uses the following data, only on your device and only to manage your pinned tabs:</p>
+    <ul>
+      <li><strong>Your saved pinned tabs.</strong> When you save a window's pinned tabs, or edit the list on the options page, Stay Pinned stores each tab's URL and title. It uses this list to open the same pinned tabs in each new window and to reset them.</li>
+      <li><strong>The URLs of tabs in your open windows.</strong> Stay Pinned reads the URL of each tab in a window to find the tabs that match your saved list. It reads them when a window opens, when Chrome starts, and when you save or reset pinned tabs. It doesn't keep a history of the pages you visit.</li>
+      <li><strong>Which tab belongs to which saved entry.</strong> For each open window, Stay Pinned records which tab matches which saved entry, so that it can reset the window without opening duplicates. Chrome deletes this record when you close the window or restart the browser.</li>
+      <li><strong>Site icons.</strong> Stay Pinned shows each saved site's icon from Chrome's own favicon cache. It doesn't download icons.</li>
+    </ul>
+
+    <h2>Where the data is stored</h2>
+    <p>Stay Pinned stores your saved list in Chrome sync storage. If you turned on Chrome sync, Chrome syncs the list to other computers where you use Stay Pinned, as part of your Google Account's Chrome sync data. Google's privacy policy covers Chrome sync. The developer of Stay Pinned has no access to that data.</p>
+    <p>Stay Pinned stores the tab records for open windows in Chrome session storage, which stays on your device and clears when Chrome restarts.</p>
+
+    <h2>What Stay Pinned doesn't do</h2>
+    <ul>
+      <li>It doesn't collect, sell, share, or transfer your data to the developer or to any third party.</li>
+      <li>It doesn't use your data for advertising, analytics, or credit decisions.</li>
+      <li>It doesn't read or change the content of the websites you visit. It has no host permissions.</li>
+      <li>It doesn't run remote code.</li>
+    </ul>
+
+    <h2>Delete your data</h2>
+    <p>To delete your saved list, remove the tabs on the Stay Pinned options page and click <strong>Save</strong>, or uninstall the extension. Uninstalling Stay Pinned removes the data it stored from this computer.</p>
+
+    <h2>Changes to this policy</h2>
+    <p>If this policy changes, the new version appears at this address with a new "Last updated" date.</p>
+
+    <h2>Contact</h2>
+    <p>If you have questions about this policy, contact the developer at the email address on the <a href="https://chromewebstore.google.com/detail/stay-pinned/lnebhnimkngkamclhlhahalafedpbjmh">Stay Pinned Chrome Web Store listing</a>, or <a href="https://github.com/plasticmind/extension-stay-pinned/issues">open an issue on GitHub</a>.</p>
+  </main>
+
+  <footer>
+    <div class="wrap">
+      A <a href="/labs/">Plasticmind Labs</a> project by Jesse Gardner.
+    </div>
+  </footer>
+</body>
+</html>

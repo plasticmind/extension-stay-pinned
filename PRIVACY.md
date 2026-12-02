@@ -2,6 +2,8 @@
 
 Last updated: November 10, 2026
 
+This policy is published at <https://plasticmind.com/labs/stay-pinned/privacy>. That page is `site/privacy.html`, so change both together.
+
 Stay Pinned is a Chrome extension that opens the same pinned tabs in every new browser window. This policy describes what data Stay Pinned uses and where that data goes.
 
 ## Summary
@@ -40,4 +42,4 @@ If this policy changes, the new version appears at this address with a new "Last
 
 ## Contact
 
-If you have questions about this policy, contact the developer at the email address on the Stay Pinned Chrome Web Store listing.
+If you have questions about this policy, contact the developer at the email address on the Stay Pinned Chrome Web Store listing, or open an issue on GitHub at <https://github.com/plasticmind/extension-stay-pinned/issues>.
