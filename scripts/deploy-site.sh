@@ -8,7 +8,7 @@
 # plasticmind.com repository only links to it.
 #
 # The script stages these files in .deploy/labs/stay-pinned/:
-# - site/index.html and site/preview.webp
+# - site/index.html, site/preview.webp (the Labs card), and site/og.jpg (link previews)
 # - the store screenshots from store/images/ and the icon from extension/icons/
 # - stay-pinned-<version>.zip, built from extension/ for the download button
 # - lab.json: {"updated": "<deploy time>"} for the Labs page's "Last updated" line
@@ -28,7 +28,7 @@ fi
 
 rm -rf "$stage"
 mkdir -p "$dest/images"
-cp "$root/site/index.html" "$root/site/preview.webp" "$dest/"
+cp "$root/site/index.html" "$root/site/preview.webp" "$root/site/og.jpg" "$dest/"
 cp "$root/extension/icons/icon.svg" "$dest/"
 cp "$root"/store/images/screenshot-*.png "$dest/images/"
 (cd "$root/extension" && zip -r -X -q "$dest/$zip_name" . -x '.*' -x '*/.*')

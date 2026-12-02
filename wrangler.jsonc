@@ -9,8 +9,9 @@
     "directory": ".deploy"
   },
   "routes": [
-    { "pattern": "plasticmind.com/labs/stay-pinned", "zone_name": "plasticmind.com" },
-    { "pattern": "plasticmind.com/labs/stay-pinned/*", "zone_name": "plasticmind.com" }
+    // One wildcard route covers /labs/stay-pinned, /labs/stay-pinned/..., and both with a query string.
+    // An exact-path route doesn't match a URL with a query string, such as a shared link with utm tags.
+    { "pattern": "plasticmind.com/labs/stay-pinned*", "zone_name": "plasticmind.com" }
   ],
   "workers_dev": false,
   "preview_urls": false
