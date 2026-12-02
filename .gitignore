@@ -6,6 +6,6 @@ test/.profiles/
 .DS_Store
 dist/
 
-# Landing page deploy: staged files and Wrangler state (scripts/deploy-site.sh)
+# Landing page deploy: staged files and Wrangler state (scripts/deploy-lab.sh)
 .deploy/
 .wrangler/

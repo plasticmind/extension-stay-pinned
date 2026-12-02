@@ -173,7 +173,7 @@ To publish the page:
 1. Deploy:
 
     ```sh
-    scripts/deploy-site.sh
+    scripts/deploy-lab.sh
     ```
 
 The script stages the page, the screenshots in `store/images/`, the icon, a zip of `extension/`, and a `lab.json` with the deploy time in `.deploy/labs/stay-pinned/`, then runs `wrangler deploy`. Add `--dry-run` to check the files without publishing.
