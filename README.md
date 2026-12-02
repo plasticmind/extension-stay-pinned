@@ -18,7 +18,9 @@ To download it, go to the [Stay Pinned page on Plasticmind Labs](https://plastic
 
 ## Install
 
-Stay Pinned isn't in the Chrome Web Store. To load it unpacked:
+Install [Stay Pinned from the Chrome Web Store](https://chromewebstore.google.com/detail/stay-pinned/lnebhnimkngkamclhlhahalafedpbjmh).
+
+To run your own copy of the code instead, load it unpacked:
 
 1. In Chrome, go to `chrome://extensions`.
 1. Turn on **Developer mode**.
